@@ -381,7 +381,7 @@ jobs:
       #         dist/openstan/=/usr/lib/openstan-${VERSION}/
 
       - name: Upload .deb and .rpm to release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           draft: true
           files: |
@@ -517,7 +517,7 @@ jobs:
           ls -lh dist/*.deb dist/*.rpm
 
       - name: Upload ARM64 .deb and .rpm to release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           draft: true
           files: |
@@ -672,7 +672,7 @@ jobs:
       #       -o "dist\openstan-${version}.msi"
 
       - name: Upload .msi to release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           draft: true
           files: dist/*.msi
@@ -1117,7 +1117,7 @@ jobs:
       #       "dist/openstan.app"
 
       - name: Upload .dmg to release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
         with:
           draft: true
           files: dist/*.dmg
