@@ -18,8 +18,8 @@ The project path is pushed in by ``StanPresenter`` via ``load_project()``.
 
 import logging
 import os
+import sqlite3
 import tomllib
-import traceback
 from datetime import date
 from functools import partial
 from pathlib import Path
@@ -61,7 +61,9 @@ class _DatamartLoadWorker(QRunnable):
     """Queries DimAccount and DimStatement from project.db off the GUI thread.
 
     Emits ``finished(accounts_df, statements_df)`` on success or
-    ``error(traceback_str)`` on failure (e.g. project.db not yet built).
+    ``error(error_msg)`` on failure. Failure includes the case where the
+    datamart tables do not yet exist (before the first batch is committed),
+    which is handled gracefully by the presenter.
     """
 
     def __init__(self, project_path: Path) -> None:
@@ -99,9 +101,33 @@ class _DatamartLoadWorker(QRunnable):
                 .collect()
             )
             self.signals.finished.emit(accounts_df, statements_df)
+        except sqlite3.OperationalError as e:
+            # Check if this is the expected "tables not yet built" condition
+            # (e.g. "no such table: DimAccount") vs a real database problem
+            if "no such table" in str(e).lower():
+                # Datamart tables don't exist yet (before first batch committed).
+                # This is expected and handled gracefully by the presenter.
+                _logger.debug(
+                    "Failed to load datamart tables (expected for empty projects)"
+                )
+                self.signals.error.emit("No data yet")
+            else:
+                # Real database problem (locked, corrupted schema, missing columns, etc.)
+                _logger.warning("Database error loading datamart tables", exc_info=True)
+                self.signals.error.emit(
+                    "Database error loading datamart tables. Check logs for details."
+                )
+        except bsp.StatementError:
+            # BSP-specific error (e.g. invalid batch_id)
+            _logger.debug("Failed to load datamart tables (BSP validation error)")
+            self.signals.error.emit("No data yet")
         except Exception:
-            _logger.warning("Failed to load datamart tables", exc_info=True)
-            self.signals.error.emit(traceback.format_exc())
+            # Unexpected error — log with full traceback and emit error signal
+            # to prevent UI from getting stuck on "Loading…"
+            _logger.warning("Unexpected error loading datamart tables", exc_info=True)
+            self.signals.error.emit(
+                "Unexpected error loading datamart tables. Check logs for details."
+            )
 
 
 # ---------------------------------------------------------------------------
