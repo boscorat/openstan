@@ -7,7 +7,6 @@ repos:
         language: system
         files: ^pyproject\.toml$
         pass_filenames: false
-        stages: [commit]
 
       - id: generate-bank-data
         name: Generate supported banks documentation
@@ -15,14 +14,12 @@ repos:
         language: system
         files: ^pyproject\.toml$
         pass_filenames: false
-        stages: [commit]
 
       - id: ruff-check
         name: Lint with ruff
         entry: uv run ruff check --fix .
         language: system
         types: [python]
-        stages: [commit]
         require_serial: true
 
       - id: ruff-format
@@ -30,7 +27,6 @@ repos:
         entry: uv run ruff format .
         language: system
         types: [python]
-        stages: [commit]
         require_serial: true
 
       - id: pyrefly
@@ -39,5 +35,4 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
-        stages: [commit]
         require_serial: true
