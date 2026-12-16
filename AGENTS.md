@@ -12,8 +12,23 @@ visualization. MVP architecture with SQLite backing via Qt's `QSqlDatabase` laye
 - **Python ≥ 3.14** is required.
 - **`uv`** is the sole package/build manager. Do **not** use `pip`, `poetry`, or `conda`.
 - Install dependencies: `uv sync --group dev`
-- Set up Git hooks: `pre-commit install` (runs automatically before each commit)
+- Set up Git hooks: `python scripts/setup-precommit.py` (or run as part of setup below)
 - Run the app: `uv run openstan`  or  `uv run python -m openstan`
+
+### Quick Start
+
+```bash
+# Clone and set up (one-time)
+git clone https://github.com/boscorat/openstan.git
+cd openstan
+uv sync --group dev
+python scripts/setup-precommit.py
+
+# Start developing
+git checkout -b my-feature
+git add .
+git commit -m "..."  # ← hooks run automatically
+```
 
 ---
 
@@ -46,8 +61,12 @@ After cloning, install the hooks once:
 
 ```bash
 uv sync --group dev
-pre-commit install
+python scripts/setup-precommit.py
 ```
+
+The setup script runs `pre-commit install` automatically, which installs the git hook that runs
+on every commit. The script is idempotent (safe to run multiple times) and essential for
+git worktrees — run it once per worktree.
 
 ### What Runs On Each Commit
 
@@ -74,6 +93,21 @@ git commit -m "feat: add new feature"
 ```
 
 **Cost:** ~5–6 seconds per commit (negligible)
+
+### Git Worktrees
+
+If you use git worktrees, run the setup script once per worktree after creating it:
+
+```bash
+# Create a worktree
+git worktree add ../openstan.worktrees/my-feature my-feature
+
+# Install hooks in the new worktree
+cd ../openstan.worktrees/my-feature
+python scripts/setup-precommit.py
+```
+
+Each worktree maintains its own `.git/hooks/` directory, so the setup step is necessary.
 
 ### Bypassing Hooks (Emergency Only)
 
