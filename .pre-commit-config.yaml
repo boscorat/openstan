@@ -38,5 +38,6 @@ repos:
         entry: uv run pyrefly check
         language: system
         types: [python]
+        pass_filenames: false
         stages: [commit]
         require_serial: true
