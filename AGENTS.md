@@ -11,7 +11,8 @@ visualization. MVP architecture with SQLite backing via Qt's `QSqlDatabase` laye
 
 - **Python ≥ 3.14** is required.
 - **`uv`** is the sole package/build manager. Do **not** use `pip`, `poetry`, or `conda`.
-- Install dependencies: `uv sync`
+- Install dependencies: `uv sync --group dev`
+- Set up Git hooks: `pre-commit install` (runs automatically before each commit)
 - Run the app: `uv run openstan`  or  `uv run python -m openstan`
 
 ---
@@ -31,6 +32,58 @@ uv run ruff format src/
 # Type-check (Meta's Pyrefly — NOT mypy)
 uv run pyrefly check
 ```
+
+---
+
+## Pre-Commit Hooks
+
+A suite of `pre-commit` hooks runs automatically before each commit to enforce code quality and
+prevent out-of-sync auto-generated files.
+
+### Setup
+
+After cloning, install the hooks once:
+
+```bash
+uv sync --group dev
+pre-commit install
+```
+
+### What Runs On Each Commit
+
+| Hook | Purpose | Auto-fixes? |
+|------|---------|------------|
+| `generate-issue-template` | Syncs GitHub issue template bank dropdown from BSP configs | Yes (if BSP version changes) |
+| `generate-bank-data` | Syncs supported banks documentation from BSP configs | Yes (if BSP version changes) |
+| `ruff-check` | Lints Python code (safe fixes only) | Yes |
+| `ruff-format` | Formats Python code | Yes |
+| `pyrefly` | Type-checks Python code | No (must fix manually) |
+
+### Workflow
+
+```bash
+# Make changes and stage them
+git add .
+
+# Commit — hooks run automatically
+git commit -m "feat: add new feature"
+# → Ruff auto-fixes lint + formatting issues
+# → Generation scripts auto-update if BSP version changed
+# → Pyrefly type-checks (may block if errors)
+# → If all pass, commit succeeds
+```
+
+**Cost:** ~5–6 seconds per commit (negligible)
+
+### Bypassing Hooks (Emergency Only)
+
+If you need to bypass hooks for a specific commit:
+
+```bash
+git commit --no-verify
+```
+
+**Use sparingly.** Commits that skip hooks may still fail CI.
 
 ---
 
