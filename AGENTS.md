@@ -12,7 +12,7 @@ visualization. MVP architecture with SQLite backing via Qt's `QSqlDatabase` laye
 - **Python ≥ 3.14** is required.
 - **`uv`** is the sole package/build manager. Do **not** use `pip`, `poetry`, or `conda`.
 - Install dependencies: `uv sync --group dev`
-- Set up Git hooks: `python scripts/setup-precommit.py` (or run as part of setup below)
+- Set up Git hooks: `python scripts/setup_precommit.py` (or run as part of setup below)
 - Run the app: `uv run openstan`  or  `uv run python -m openstan`
 
 ### Quick Start
@@ -22,7 +22,7 @@ visualization. MVP architecture with SQLite backing via Qt's `QSqlDatabase` laye
 git clone https://github.com/boscorat/openstan.git
 cd openstan
 uv sync --group dev
-python scripts/setup-precommit.py
+python scripts/setup_precommit.py
 
 # Start developing
 git checkout -b my-feature
@@ -61,7 +61,7 @@ After cloning, install the hooks once:
 
 ```bash
 uv sync --group dev
-python scripts/setup-precommit.py
+python scripts/setup_precommit.py
 ```
 
 The setup script runs `pre-commit install` automatically, which installs the git hook that runs
@@ -104,7 +104,7 @@ git worktree add ../openstan.worktrees/my-feature my-feature
 
 # Install hooks in the new worktree
 cd ../openstan.worktrees/my-feature
-python scripts/setup-precommit.py
+python scripts/setup_precommit.py
 ```
 
 Each worktree maintains its own `.git/hooks/` directory, so the setup step is necessary.
