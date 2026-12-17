@@ -11,8 +11,24 @@ visualization. MVP architecture with SQLite backing via Qt's `QSqlDatabase` laye
 
 - **Python ≥ 3.14** is required.
 - **`uv`** is the sole package/build manager. Do **not** use `pip`, `poetry`, or `conda`.
-- Install dependencies: `uv sync`
+- Install dependencies: `uv sync --group dev`
+- Set up Git hooks: `python scripts/setup_precommit.py` (or run as part of setup below)
 - Run the app: `uv run openstan`  or  `uv run python -m openstan`
+
+### Quick Start
+
+```bash
+# Clone and set up (one-time)
+git clone https://github.com/boscorat/openstan.git
+cd openstan
+uv sync --group dev
+python scripts/setup_precommit.py
+
+# Start developing
+git checkout -b my-feature
+git add .
+git commit -m "..."  # ← hooks run automatically
+```
 
 ---
 
@@ -31,6 +47,77 @@ uv run ruff format src/
 # Type-check (Meta's Pyrefly — NOT mypy)
 uv run pyrefly check
 ```
+
+---
+
+## Pre-Commit Hooks
+
+A suite of `pre-commit` hooks runs automatically before each commit to enforce code quality and
+prevent out-of-sync auto-generated files.
+
+### Setup
+
+After cloning, install the hooks once:
+
+```bash
+uv sync --group dev
+python scripts/setup_precommit.py
+```
+
+The setup script runs `pre-commit install` automatically, which installs the git hook that runs
+on every commit. The script is idempotent (safe to run multiple times) and essential for
+git worktrees — run it once per worktree.
+
+### What Runs On Each Commit
+
+| Hook | Purpose | Auto-fixes? |
+|------|---------|------------|
+| `generate-issue-template` | Syncs GitHub issue template bank dropdown from BSP configs | Yes (if BSP version changes) |
+| `generate-bank-data` | Syncs supported banks documentation from BSP configs | Yes (if BSP version changes) |
+| `ruff-check` | Lints Python code (safe fixes only) | Yes |
+| `ruff-format` | Formats Python code | Yes |
+| `pyrefly` | Type-checks Python code | No (must fix manually) |
+
+### Workflow
+
+```bash
+# Make changes and stage them
+git add .
+
+# Commit — hooks run automatically
+git commit -m "feat: add new feature"
+# → Ruff auto-fixes lint + formatting issues
+# → Generation scripts auto-update if BSP version changed
+# → Pyrefly type-checks (may block if errors)
+# → If all pass, commit succeeds
+```
+
+**Cost:** ~5–6 seconds per commit (negligible)
+
+### Git Worktrees
+
+If you use git worktrees, run the setup script once per worktree after creating it:
+
+```bash
+# Create a worktree
+git worktree add ../openstan.worktrees/my-feature my-feature
+
+# Install hooks in the new worktree
+cd ../openstan.worktrees/my-feature
+python scripts/setup_precommit.py
+```
+
+Each worktree maintains its own `.git/hooks/` directory, so the setup step is necessary.
+
+### Bypassing Hooks (Emergency Only)
+
+If you need to bypass hooks for a specific commit:
+
+```bash
+git commit --no-verify
+```
+
+**Use sparingly.** Commits that skip hooks may still fail CI.
 
 ---
 

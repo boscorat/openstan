@@ -1,0 +1,38 @@
+repos:
+  - repo: local
+    hooks:
+      - id: generate-issue-template
+        name: Generate GitHub issue template bank dropdown
+        entry: uv run python scripts/generate_issue_template.py
+        language: system
+        files: ^pyproject\.toml$
+        pass_filenames: false
+
+      - id: generate-bank-data
+        name: Generate supported banks documentation
+        entry: uv run python docs/scripts/generate_bank_data.py
+        language: system
+        files: ^pyproject\.toml$
+        pass_filenames: false
+
+      - id: ruff-check
+        name: Lint with ruff
+        entry: uv run ruff check --fix .
+        language: system
+        types: [python]
+        require_serial: true
+
+      - id: ruff-format
+        name: Format with ruff
+        entry: uv run ruff format .
+        language: system
+        types: [python]
+        require_serial: true
+
+      - id: pyrefly
+        name: Type check with pyrefly
+        entry: uv run pyrefly check
+        language: system
+        types: [python]
+        pass_filenames: false
+        require_serial: true
