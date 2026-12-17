@@ -17,6 +17,7 @@ def _in_git_repo() -> bool:
     """Return True if the cwd is inside a git working tree (including worktrees)."""
     result = subprocess.run(
         ["git", "rev-parse", "--git-dir"],
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -32,7 +33,7 @@ def main() -> None:
 
     try:
         # Run pre-commit install silently.
-        # This is idempotent: running it multiple times is safe.
+        # Idempotent: running multiple times across worktrees is safe.
         subprocess.run(
             ["pre-commit", "install"],
             check=True,
